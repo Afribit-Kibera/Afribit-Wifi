@@ -17,8 +17,8 @@ export function VoucherBatchForm({ packages }: { packages: PackageOption[] }) {
         <div><label className="field-label" htmlFor="accessDurationMinutes">Access time (minutes)</label><Input id="accessDurationMinutes" name="accessDurationMinutes" type="number" min="5" defaultValue="180" required /></div>
         <div><label className="field-label" htmlFor="dataLimitMb">Data cap (MB)</label><Input id="dataLimitMb" name="dataLimitMb" type="number" min="1" placeholder="Unlimited" /></div>
         <div><label className="field-label" htmlFor="speedLimitKbps">Speed cap (Kbps)</label><Input id="speedLimitKbps" name="speedLimitKbps" type="number" min="1" placeholder="Package default" /></div>
-        <div><label className="field-label" htmlFor="validFrom">Valid from</label><Input id="validFrom" name="validFrom" type="datetime-local" /></div>
-        <div><label className="field-label" htmlFor="validUntil">Valid until</label><Input id="validUntil" name="validUntil" type="datetime-local" /></div>
+        <div><label className="field-label" htmlFor="validFrom">Valid from (Nairobi time)</label><Input id="validFrom" name="validFrom" type="datetime-local" /></div>
+        <div><label className="field-label" htmlFor="validUntil">Valid until (Nairobi time)</label><Input id="validUntil" name="validUntil" type="datetime-local" /></div>
         <div><label className="field-label" htmlFor="maxRedemptions">Uses per voucher</label><Input id="maxRedemptions" name="maxRedemptions" type="number" min="1" max="100" defaultValue="1" required /></div>
       </div>
       <p className="mt-5 text-sm text-[var(--muted)]">Each voucher has a unique six-digit code.</p>
