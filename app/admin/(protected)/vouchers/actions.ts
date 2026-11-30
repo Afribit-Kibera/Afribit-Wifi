@@ -9,6 +9,7 @@ import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { auditLogs, voucherBatches, vouchers } from "@/lib/db/schema";
 import { issueVoucherBatch } from "@/lib/voucher-issuance";
+import { parseNairobiDateTime } from "@/lib/nairobi-time";
 
 const batchSchema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -26,8 +27,8 @@ const batchSchema = z.object({
 export async function createVoucherBatchAction(formData: FormData) {
   const admin = await requireAdmin();
   const input = batchSchema.parse(Object.fromEntries(formData));
-  const validFrom = input.validFrom ? new Date(input.validFrom) : null;
-  const validUntil = input.validUntil ? new Date(input.validUntil) : null;
+  const validFrom = parseNairobiDateTime(input.validFrom);
+  const validUntil = parseNairobiDateTime(input.validUntil);
   if (validFrom && validUntil && validUntil <= validFrom) throw new Error("Valid until must be later than valid from");
 
   const batchId = randomUUID();
