@@ -30,6 +30,11 @@ test("wallets that work on an unpaid Mesh come first; the rest are marked", () =
 
 test("the walled garden decides what is free on the Mesh", () => {
   assert.equal(freeOnMesh("blink"), true);
+  assert.equal(freeOnMesh("afribit"), true, "Afribit Wallet's servers are in the wallets list");
+  assert.equal(freeOnMesh("wos"), true);
+  assert.equal(freeOnMesh("phoenix"), false, "Phoenix needs ports other than 443");
+  assert.deepEqual(walletPayLinks(INVOICE, { fromAfribitApp: true }).map(link => [link.id, link.freeOnMesh]),
+    [["afribit", true], ["blink", true], ["wos", true], ["phoenix", false], ["other", true]]);
   assert.equal(freeOnMesh("wos", BLINK_ONLY), false);
 });
 

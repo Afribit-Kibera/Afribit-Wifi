@@ -1,5 +1,5 @@
 {
-  "_comment": "What unpaid Mesh devices may use. One list for the router rules (scripts/mesh/free_access.py) and the Free on Mesh screens. TCP 443 only. Keep it narrow: no shared Google, Apple or CAPTCHA hosts.",
+  "_comment": "What unpaid Mesh devices may use. One list for the router rules (scripts/mesh/free_access.py), the Free on Mesh screens (apps and sites) and the Lightning page (apps and wallets). TCP 443 only. Keep it narrow: no shared Google, Apple or CAPTCHA hosts. Wallets are here so a phone with no pass can pay for one; they are not listed on the Free on Mesh screens.",
   "apps": [
     {
       "id": "signal",
@@ -42,6 +42,20 @@
       "note": "Bitcoin projects and opportunities.",
       "url": "https://insats.org/",
       "hosts": ["insats.org", "www.insats.org"]
+    }
+  ],
+  "wallets": [
+    {
+      "id": "afribit",
+      "name": "Afribit Wallet",
+      "note": "Breez Spark SDK 0.28: Spark operators, Lightspark's service provider and Breez's chain, key and sync services.",
+      "hosts": ["0.spark.lightspark.com", "spark-operator.breez.technology", "2.spark.flashnet.xyz", "api.lightspark.com", "bs1.breez.technology", "nd1.breez.technology", "keys.breez.technology", "datasync.breez.technology"]
+    },
+    {
+      "id": "wos",
+      "name": "Wallet of Satoshi",
+      "note": "Custodial; the app talks only to its own API.",
+      "hosts": ["www.livingroomofsatoshi.com", "livingroomofsatoshi.com"]
     }
   ]
 }

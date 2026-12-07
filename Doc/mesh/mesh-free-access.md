@@ -19,6 +19,29 @@ This replaces the separate Signal, Blink and learning-site trial notes
 | Afribit | `afribit.africa`, `www.` | |
 | Insats | `insats.org`, `www.` | |
 
+### Wallets for paying (December 2026)
+
+So a phone with no pass can pay for one from more than Blink. These are in the
+`wallets` list: the router lets them through, and the Lightning page drops its
+"Needs mobile data" mark for them, but the Free on Mesh screens do not list them.
+
+| Wallet | Hosts (TCP 443 only) | Why these hosts |
+| --- | --- | --- |
+| Afribit Wallet | `0.spark.lightspark.com`, `spark-operator.breez.technology`, `2.spark.flashnet.xyz` (Spark operators), `api.lightspark.com` (Spark service provider, Lightning), `bs1`, `nd1`, `keys`, `datasync` `.breez.technology` | Endpoints compiled into `@breeztech/breez-sdk-spark-react-native` 0.28.6 (`libbreez_sdk_spark_bindings.so`) |
+| Wallet of Satoshi | `www.livingroomofsatoshi.com`, `livingroomofsatoshi.com` | WoS's app API, per the reverse-engineered [conduition/wos](https://pkg.go.dev/github.com/conduition/wos) client (WoS publishes no API docs) |
+
+Not added:
+- **Phoenix:** its source shows it connects to ACINQ's node `13.248.222.197:9735` and picks a chain server at random from about 40 community Electrum servers on port 50002 ([NodeParamsManager](https://github.com/ACINQ/phoenix/blob/master/phoenix-shared/src/commonMain/kotlin/fr.acinq.phoenix/managers/NodeParamsManager.kt), [ElectrumServers](https://github.com/ACINQ/phoenix/blob/master/phoenix-shared/src/commonMain/kotlin/fr.acinq.phoenix/data/ElectrumServers.kt)). Neither fits a TCP 443 host list.
+- **Fedi:** each federation runs its own guardians and gateway, so there is no fixed list.
+
+`2.spark.flashnet.xyz` (Cloudflare) and `api.lightspark.com` (CloudFront) are on
+shared CDN addresses, like the existing Limits below.
+
+Applied 8 December 2026 to `KM-LAB-001` (serial `DE7A0E5D61EC`):
+`free_access.py --apply` printed `MESH_FREE_ACCESS_OK` with 29 garden entries.
+Not yet tested on a phone: paying from either wallet on unpaid Mesh with mobile
+data off.
+
 Nothing else is free. App stores, Google/Apple services, CAPTCHA and other
 CDNs are deliberately left out. Install and sign in to apps on normal internet
 first.
