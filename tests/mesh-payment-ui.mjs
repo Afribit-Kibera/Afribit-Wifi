@@ -298,10 +298,22 @@ try {
     const blink = invoicePage.getByRole('link',{name:'Open Blink',exact:true});
     if (label === 'browser') assert.equal(await blink.getAttribute('href'),'blink://lnbc1000n1pfixture0invoice');
     else assert.equal(await blink.count(),0,'The sign-in window cannot open Blink, so it offers no Blink link');
+    if (label === 'browser') {
+      await invoicePage.getByText('Pay with another wallet',{exact:true}).click();
+      for (const [name, href] of [['Phoenix','phoenix:lightning:'],['Wallet of Satoshi','walletofsatoshi:lightning:'],['Another wallet (Fedi and others)','lightning:']]) {
+        assert.equal(await invoicePage.getByRole('link',{name,exact:true}).getAttribute('href'),href+'lnbc1000n1pfixture0invoice',name);
+      }
+      assert.equal(await invoicePage.getByRole('link',{name:/Afribit/}).count(),0,'No Afribit Wallet link outside the Afribit app');
+      const app = await context.newPage();
+      await app.route('**/api/payments/*', route => route.fulfill({ json: { status: 'processing', provider: 'lightning', providerStatus: 'unpaid' } }));
+      await app.goto(base+'/?screen=invoice&from=afribit');
+      assert.equal(await app.getByRole('link',{name:'Open Afribit Wallet',exact:true}).getAttribute('href'),'afribit:lightning:lnbc1000n1pfixture0invoice','The Afribit app gets its own Wallet first');
+      await app.close();
+    }
     await invoicePage.getByRole('button',{name:'Lightning invoice. Tap to copy.'}).click();
     await invoicePage.getByText('Copied',{exact:true}).waitFor();
     assert.equal(await invoicePage.evaluate(()=>navigator.clipboard.readText()),'lnbc1000n1pfixture0invoice');
-    await invoicePage.getByText('Now open Blink, tap Send, then Paste.').waitFor();
+    await invoicePage.getByText('Now open your wallet, tap Send, then Paste.').waitFor();
     assert.equal(await invoicePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await invoicePage.screenshot({path:output+'/invoice-'+label.replace(/ /g,'-')+'.png',fullPage:true});
     results.push({invoice:label,tapToCopy:true,blinkLink:label==='browser'});

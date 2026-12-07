@@ -20,3 +20,16 @@ export async function copyText(text: string) {
   field.remove();
   return copied;
 }
+
+const FROM_APP_KEY = "afribit-from-app";
+
+// The Afribit app opens this site with ?from=afribit. The flag is kept for the
+// visit (sessionStorage), since the buyer moves on to other pages. Storage can
+// be missing in a sign-in window, so every step is guarded.
+export function rememberFromAfribitApp(search: string) {
+  try { if (new URLSearchParams(search).get("from") === "afribit") sessionStorage.setItem(FROM_APP_KEY, "1"); } catch { /* Not kept. */ }
+}
+
+export function isFromAfribitApp(search: string) {
+  try { return new URLSearchParams(search).get("from") === "afribit" || sessionStorage.getItem(FROM_APP_KEY) === "1"; } catch { return false; }
+}
