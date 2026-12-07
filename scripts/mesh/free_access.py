@@ -1,4 +1,5 @@
-"""What unpaid Mesh devices may use: Signal, Blink and the learning sites.
+"""What unpaid Mesh devices may use: Signal, Blink, the learning sites, and the
+wallets a phone with no pass can pay for one with (Afribit Wallet, Wallet of Satoshi).
 
 The list lives in lib/free-access.json, which the portal also reads. Customers
 on 10.30.0.0/24 may open TCP 443 to those hosts and nothing else. Every rule
@@ -30,7 +31,7 @@ import threading
 from pathlib import Path
 
 POLICY = json.loads((Path(__file__).resolve().parents[2] / "lib" / "free-access.json").read_text(encoding="utf-8"))
-HOSTS = tuple(dict.fromkeys(host for item in POLICY["apps"] + POLICY["sites"] for host in item["hosts"]))
+HOSTS = tuple(dict.fromkeys(host for item in POLICY["apps"] + POLICY["sites"] + POLICY.get("wallets", []) for host in item["hosts"]))
 LIST = "KM-MESH-FREE"
 TAG = "mesh:free:"
 # Earlier, separate allowances that this one replaces.
