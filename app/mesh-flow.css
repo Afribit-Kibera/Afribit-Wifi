@@ -132,7 +132,7 @@
 .flow-lightning .flow-action { margin-top: 4px; }
 .flow-lightning .flow-note { text-align: center; margin: 4px 0; }
 .flow-wallets { margin: 10px 0 0; }
-.flow-wallets summary { display: flex; align-items: center; justify-content: center; min-height: 48px; color: var(--flow-ink); font-size: 15px; font-weight: 600; cursor: pointer; }
+.flow-wallets-title { margin: 14px 0 0; text-align: center; color: var(--flow-muted); font-size: 14px; font-weight: 600; }
 .flow-wallets ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .flow-wallets li { display: grid; gap: 2px; }
 .flow-wallets .flow-action.secondary { margin-top: 6px; }

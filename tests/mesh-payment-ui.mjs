@@ -298,12 +298,14 @@ try {
     const blink = invoicePage.getByRole('link',{name:'Open Blink',exact:true});
     if (label === 'browser') assert.equal(await blink.getAttribute('href'),'blink://lnbc1000n1pfixture0invoice');
     else assert.equal(await blink.count(),0,'The sign-in window cannot open Blink, so it offers no Blink link');
+    if (label !== 'browser') await invoicePage.getByText('Then open your wallet (Afribit, Blink or Wallet of Satoshi), tap Send, and Paste.',{exact:false}).waitFor();
     if (label === 'browser') {
-      await invoicePage.getByText('Pay with another wallet',{exact:true}).click();
-      for (const [name, href] of [['Phoenix','phoenix:lightning:'],['Wallet of Satoshi','walletofsatoshi:lightning:'],['Another wallet (Fedi and others)','lightning:']]) {
-        assert.equal(await invoicePage.getByRole('link',{name,exact:true}).getAttribute('href'),href+'lnbc1000n1pfixture0invoice',name);
+      await invoicePage.getByRole('heading',{name:'Or pay with',exact:true}).waitFor();
+      for (const [name, href] of [['Afribit Wallet','afribit:lightning:'],['Phoenix','phoenix:lightning:'],['Wallet of Satoshi','walletofsatoshi:lightning:'],['Another wallet (Fedi and others)','lightning:']]) {
+        const link = invoicePage.getByRole('link',{name,exact:true});
+        assert.ok(await link.isVisible(),name+' is shown without a tap');
+        assert.equal(await link.getAttribute('href'),href+'lnbc1000n1pfixture0invoice',name);
       }
-      assert.equal(await invoicePage.getByRole('link',{name:/Afribit/}).count(),0,'No Afribit Wallet link outside the Afribit app');
       const app = await context.newPage();
       await app.route('**/api/payments/*', route => route.fulfill({ json: { status: 'processing', provider: 'lightning', providerStatus: 'unpaid' } }));
       await app.goto(base+'/?screen=invoice&from=afribit');

@@ -47,16 +47,15 @@ export function blinkPayLink(paymentRequest: string) {
 
 /**
  * The wallet buttons for an invoice, best first. Opened from the Afribit app,
- * its own Wallet comes first; anywhere else Blink does, and the Afribit link is
- * left out because no app would answer it. Wallets that work on an unpaid Mesh
- * come before those that need mobile data.
+ * its own Wallet comes first; anywhere else Blink does, with the Afribit Wallet
+ * next for people who have the app but opened this page in their browser.
+ * Wallets that work on an unpaid Mesh come before those that need mobile data.
  */
 export function walletPayLinks(paymentRequest: string, { fromAfribitApp, apps = FREE }: { fromAfribitApp: boolean; apps?: ReadonlyArray<{ id: string }> }): WalletLink[] {
   const invoice = invoiceFor(paymentRequest);
-  const links = WALLETS
-    .filter(wallet => fromAfribitApp || wallet.id !== "afribit")
-    .map(wallet => ({ id: wallet.id, name: wallet.name, href: wallet.link(invoice), freeOnMesh: wallet.id === "other" || freeOnMesh(wallet.id, apps) }));
+  const links = WALLETS.map(wallet => ({ id: wallet.id, name: wallet.name, href: wallet.link(invoice), freeOnMesh: wallet.id === "other" || freeOnMesh(wallet.id, apps) }));
   // "Another wallet" stays last: which servers it needs depends on the wallet.
-  const rank = (link: WalletLink) => (link.id === "afribit" && fromAfribitApp ? 0 : link.id === "other" ? 3 : link.freeOnMesh ? 1 : 2);
+  const lead: WalletId = fromAfribitApp ? "afribit" : "blink";
+  const rank = (link: WalletLink) => (link.id === lead ? 0 : link.id === "other" ? 3 : link.freeOnMesh ? 1 : 2);
   return links.map((link, index) => ({ link, index })).sort((a, b) => rank(a.link) - rank(b.link) || a.index - b.index).map(({ link }) => link);
 }
