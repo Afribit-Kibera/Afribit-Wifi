@@ -4,8 +4,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { blinkPayLink } from "@/lib/payments/wallet-links";
-import { copyText, isSignInWindow } from "@/lib/browser";
+import { walletPayLinks } from "@/lib/payments/wallet-links";
+import { copyText, isFromAfribitApp, isSignInWindow } from "@/lib/browser";
 import { formatKes } from "@/lib/utils";
 
 export type LightningInvoiceView = {
@@ -25,10 +25,14 @@ function left(ms: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-// A Lightning invoice. Tap the code to copy it; in Chrome or Safari, Blink can
-// open straight to it. The Wi-Fi sign-in window cannot open other apps.
+// A Lightning invoice. Tap the code to copy it; in Chrome or Safari (or the
+// Afribit app), a wallet can open straight to it: the Afribit Wallet first when
+// the app opened this page, else Blink, with the others one tap away. The Wi-Fi
+// sign-in window cannot open other apps.
 export function LightningInvoice({ invoice, pollError }: { invoice: LightningInvoiceView; pollError: boolean }) {
   const signInWindow = useSyncExternalStore(noop, () => isSignInWindow(navigator.userAgent), () => true);
+  const fromApp = useSyncExternalStore(noop, () => isFromAfribitApp(window.location.search), () => false);
+  const [first, ...others] = walletPayLinks(invoice.paymentRequest, { fromAfribitApp: fromApp });
   const [copied, setCopied] = useState<boolean | null>(null);
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -52,9 +56,19 @@ export function LightningInvoice({ invoice, pollError }: { invoice: LightningInv
     </button>
     <p className="flow-copy" role="status">{expired ? "This invoice has expired. Don’t pay it."
       : copied === false ? "Couldn’t copy. Scan the code with another phone instead."
-      : copied ? "Now open Blink, tap Send, then Paste."
-      : signInWindow ? "Tap the code to copy it. Then open Blink, tap Send, and Paste." : "Open Blink to pay, or tap the code to copy it."}</p>
-    {!signInWindow && !expired ? <a className="flow-action" href={blinkPayLink(invoice.paymentRequest)}>Open Blink</a> : null}
+      : copied ? "Now open your wallet, tap Send, then Paste."
+      : signInWindow ? "Tap the code to copy it. Then open Blink, tap Send, and Paste." : `Open ${first?.name ?? "your wallet"} to pay, or tap the code to copy it.`}</p>
+    {!signInWindow && !expired && first ? <>
+      <a className="flow-action" href={first.href}>Open {first.name}</a>
+      {first.freeOnMesh ? null : <p className="flow-wallet-note">Needs mobile data until your pass starts.</p>}
+      <details className="flow-wallets">
+        <summary>Pay with another wallet</summary>
+        <ul>{others.map(wallet => <li key={wallet.id}>
+          <a className="flow-action secondary" href={wallet.href}>{wallet.name}</a>
+          {wallet.freeOnMesh ? null : <span className="flow-wallet-note">Needs mobile data</span>}
+        </li>)}</ul>
+      </details>
+    </> : null}
     <p className="flow-note" role="timer">{remaining !== null && !expired ? `Your internet starts by itself once you pay. Expires in ${left(remaining)}.` : ""}</p>
     {pollError ? <p className="flow-inline-status" role="status">We’ll keep checking. If you already paid, don’t pay again.</p> : null}
     <Link className="flow-stay" href="/?view=internet">Pay with M-Pesa instead</Link>

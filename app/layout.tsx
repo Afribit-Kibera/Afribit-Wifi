@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
+import { FromAfribitApp } from "@/components/from-afribit-app";
 import "./globals.css";
 import "./mesh-flow.css";
 
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className={`${geist.variable} ${geistMono.variable}`}>
+        <FromAfribitApp />
         {children}
         <Toaster theme="light" richColors position="top-center" />
       </body>
