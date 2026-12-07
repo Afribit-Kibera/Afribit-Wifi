@@ -37,6 +37,8 @@ Not added:
 `2.spark.flashnet.xyz` (Cloudflare) and `api.lightspark.com` (CloudFront) are on
 shared CDN addresses, like the existing Limits below.
 
+Applied 8 December 2026 to `KM-LAB-001` (serial `DE7A0E5D61EC`):
+`free_access.py --apply` printed `MESH_FREE_ACCESS_OK` with 29 garden entries.
 Not yet tested on a phone: paying from either wallet on unpaid Mesh with mobile
 data off.
 
