@@ -17,14 +17,15 @@ test("each wallet gets its own link, so only that wallet opens", () => {
   assert.equal(blinkPayLink(INVOICE), "blink://lnbc9640n1ptest0");
 });
 
-test("the Afribit Wallet comes first in the Afribit app, and is left out elsewhere", () => {
+test("the Afribit Wallet comes first in the Afribit app, and Blink elsewhere", () => {
   assert.deepEqual(walletPayLinks(INVOICE, { fromAfribitApp: true, apps: BLINK_ONLY }).map(link => link.id), ["afribit", "blink", "phoenix", "wos", "other"]);
-  assert.deepEqual(walletPayLinks(INVOICE, { fromAfribitApp: false, apps: BLINK_ONLY }).map(link => link.id), ["blink", "phoenix", "wos", "other"]);
+  assert.deepEqual(walletPayLinks(INVOICE, { fromAfribitApp: false, apps: BLINK_ONLY }).map(link => link.id), ["blink", "afribit", "phoenix", "wos", "other"]);
+  assert.deepEqual(walletPayLinks(INVOICE, { fromAfribitApp: false }).map(link => link.id), ["blink", "afribit", "wos", "phoenix", "other"]);
 });
 
 test("wallets that work on an unpaid Mesh come first; the rest are marked", () => {
   const links = walletPayLinks(INVOICE, { fromAfribitApp: false, apps: [{ id: "phoenix" }, { id: "blink" }] });
-  assert.deepEqual(links.map(link => [link.id, link.freeOnMesh]), [["blink", true], ["phoenix", true], ["wos", false], ["other", true]]);
+  assert.deepEqual(links.map(link => [link.id, link.freeOnMesh]), [["blink", true], ["phoenix", true], ["afribit", false], ["wos", false], ["other", true]]);
   assert.equal(walletPayLinks(INVOICE, { fromAfribitApp: true, apps: BLINK_ONLY })[0]?.freeOnMesh, false);
 });
 
