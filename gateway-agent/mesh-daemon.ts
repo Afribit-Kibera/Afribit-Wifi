@@ -236,6 +236,15 @@ export function createJoinHandler(deps: {
       const redirect = new URL(joinUrl);
       if (redirect.origin !== cloudOrigin || redirect.pathname !== "/api/mesh/join") throw new Error("Invalid Mesh join URL");
       const view = new URL(request.url ?? "/start", "http://mesh.local").searchParams.get("view");
+      if (view === "app") {
+        // The Afribit app joins without a browser: it gets the same one-use ticket as JSON and
+        // redeems it at /api/mesh/app/join. A redirect would make its HTTP client spend the
+        // ticket on the browser join instead.
+        const ticket = redirect.searchParams.get("ticket"), session = redirect.searchParams.get("session");
+        if (!ticket || !session) throw new Error("Invalid Mesh join URL");
+        response.setHeader("Content-Type", "application/json");
+        response.writeHead(200); response.end(JSON.stringify({ ticket, session })); return;
+      }
       if (view === "internet" || view === "voucher" || view === "free") redirect.searchParams.set("view", view);
       response.writeHead(302, { Location: redirect.toString() }); response.end();
     } catch { response.writeHead(503); response.end("We could not confirm your Mesh connection. Please try again."); }

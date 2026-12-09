@@ -153,6 +153,30 @@ test("Local join derives live host from socket peer, ignores spoofed headers/que
   const denied = fakeResponse(); await mismatch(request, denied.response); assert.equal(denied.state.status, 503);
 });
 
+test("The Afribit app gets the join ticket as JSON instead of a redirect, from the same attested peer", async () => {
+  const value = order();
+  const session = `${randomUUID()}.${"s".repeat(43)}`;
+  const handler = createJoinHandler({ transport: "trusted-tls-proxy",
+    observe: async ip => ({ macAddress: value.macAddress, ipAddress: ip, server: value.server }),
+    createContext: async () => ({ joinUrl: `https://wifi.afribit.africa/api/mesh/join?ticket=${"t".repeat(43)}&session=${session}` }) });
+  const request = { method: "GET", url: "/start?view=app", socket: { remoteAddress: "127.0.0.1" },
+    headers: { "x-mesh-client-ip": "10.30.0.197", "x-mesh-proxy-tls": "1" } } as unknown as IncomingMessage;
+  const response = fakeResponse(); await handler(request, response.response);
+  assert.equal(response.state.status, 200); assert.equal(response.state.headers.Location, undefined);
+  assert.equal(response.state.headers["Content-Type"], "application/json");
+  assert.equal(response.state.headers["Cache-Control"], "private, no-store");
+  assert.deepEqual(JSON.parse(response.state.text), { ticket: "t".repeat(43), session });
+  const direct = fakeResponse();
+  await handler({ ...request, socket: { remoteAddress: "10.30.0.197" } } as unknown as IncomingMessage, direct.response);
+  assert.equal(direct.state.status, 403);
+  const broken = createJoinHandler({ transport: "trusted-tls-proxy",
+    observe: async ip => ({ macAddress: value.macAddress, ipAddress: ip, server: value.server }),
+    createContext: async () => ({ joinUrl: "https://wifi.afribit.africa/api/mesh/join?ticket=only" }) });
+  const missing = fakeResponse();
+  await broken({ ...request, headers: { ...request.headers, "x-mesh-client-ip": "10.30.0.198" } } as unknown as IncomingMessage, missing.response);
+  assert.equal(missing.state.status, 503); assert.equal(missing.state.text.includes("ticket"), false);
+});
+
 test("HTTPS join trusts only the configured loopback TLS proxy and rejects direct clients and malformed peer headers", async () => {
   const value = order(), observed: string[] = [];
   const handler = createJoinHandler({ transport: "trusted-tls-proxy",
